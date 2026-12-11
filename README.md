@@ -8,7 +8,7 @@
 - [x] 膚況問卷：想改善的項目、膚質、目前狀況
 - [x] 畫面文字集中在 `res/values/strings.xml`
 - [x] 推薦規則和「今天」的晚間保養清單，可打勾記錄
-- [ ] 拍照紀錄和前後對比
+- [x] 拍照紀錄和前後對比
 - [ ] 到期提醒
 - [ ] 第二版：MediaPipe 膚況指標、雷達圖、條碼掃描
 
@@ -18,12 +18,12 @@
 - minSdk 31
 
 ## 技術
-Compose、Navigation Compose、ViewModel + StateFlow、Hilt、Room、DataStore
+Compose、Navigation Compose、ViewModel + StateFlow、Hilt、Room、DataStore、CameraX
 
 ## 結構
 ```
 app/src/main/java/app/skindiary/
-├─ data/        Room（產品）、DataStore（問卷）
+├─ data/        Room（產品、使用和膚況紀錄）、DataStore（問卷）、照片檔
 ├─ domain/      純 Kotlin 邏輯，不依賴 Android
 ├─ feature/     today、goals、shelf、diary
 ├─ navigation/  路由和底部導覽
@@ -58,5 +58,6 @@ app/src/main/java/app/skindiary/
 
 ## 隱私
 - 資料存在手機，沒有後端
-- 照片（之後放 `filesDir/photos/`）已排除在雲端備份和換機轉移之外
-- 問卷答案和產品清單目前會跟著 Android 自動備份
+- 照片存在 app 私有資料夾（`filesDir/photos/`），不進相簿，也排除在雲端備份和換機轉移之外
+- 解除安裝或換手機後照片不會保留
+- 問卷、產品和膚況紀錄的文字會跟著 Android 自動備份；還原後紀錄會顯示「找不到照片」

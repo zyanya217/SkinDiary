@@ -15,3 +15,18 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         )
     }
 }
+
+/** 版本 3：新增膚況紀錄 */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `skin_record` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`takenAt` INTEGER NOT NULL, " +
+                "`photoFile` TEXT NOT NULL, " +
+                "`feeling` TEXT NOT NULL, " +
+                "`symptoms` TEXT NOT NULL, " +
+                "`note` TEXT NOT NULL)",
+        )
+    }
+}

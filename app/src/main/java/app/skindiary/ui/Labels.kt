@@ -7,7 +7,9 @@ import app.skindiary.domain.Goal
 import app.skindiary.domain.Ingredient
 import app.skindiary.domain.RoutineNote
 import app.skindiary.domain.RoutineReason
+import app.skindiary.domain.SkinFeeling
 import app.skindiary.domain.SkinType
+import app.skindiary.domain.Symptom
 
 @get:StringRes
 val Category.labelRes: Int
@@ -75,4 +77,22 @@ val RoutineNote.messageRes: Int
         RoutineNote.NOT_AUTO_SCHEDULED -> R.string.note_not_auto_scheduled
         RoutineNote.EXPIRED_SKIPPED -> R.string.note_expired_skipped
         RoutineNote.NO_CLEANSER -> R.string.note_no_cleanser
+    }
+
+@get:StringRes
+val SkinFeeling.labelRes: Int
+    get() = when (this) {
+        SkinFeeling.GOOD -> R.string.feeling_good
+        SkinFeeling.NORMAL -> R.string.feeling_normal
+        SkinFeeling.BAD -> R.string.feeling_bad
+    }
+
+@get:StringRes
+val Symptom.labelRes: Int
+    get() = when (this) {
+        Symptom.ACNE -> R.string.symptom_acne
+        Symptom.REDNESS -> R.string.symptom_redness
+        Symptom.DRY -> R.string.symptom_dry
+        Symptom.OILY -> R.string.symptom_oily
+        Symptom.STINGING -> R.string.symptom_stinging
     }

@@ -67,7 +67,19 @@ fun SkinDiaryNavHost() {
             composable(Routes.TODAY) {
                 TodayScreen(onEditGoals = { navController.navigate(Routes.GOALS) })
             }
-            composable(Routes.CAMERA) { CameraScreen() }
+            composable(Routes.CAMERA) {
+                CameraScreen(
+                    onSaved = {
+                        navController.navigate(Routes.DIARY) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
             composable(Routes.DIARY) { DiaryScreen() }
             composable(Routes.SHELF) {
                 ShelfScreen(

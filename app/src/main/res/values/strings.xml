@@ -74,10 +74,8 @@
     <!-- 拍照與紀錄 -->
     <string name="eyebrow_camera">daily photo</string>
     <string name="title_camera">今天的素顏</string>
-    <string name="camera_placeholder">相機會放在這裡。</string>
     <string name="eyebrow_diary">skin diary</string>
     <string name="title_diary">跟上次的自己比</string>
-    <string name="diary_placeholder">紀錄和前後對比會放在這裡。</string>
 
     <!-- 產品類型 -->
     <string name="category_cleanser">潔面</string>
@@ -132,4 +130,39 @@
     <string name="note_not_auto_scheduled">過氧化苯、對苯二酚不會自動安排，請照醫囑或產品指示使用。</string>
     <string name="note_expired_skipped">有過期的產品，沒有排進清單。</string>
     <string name="note_no_cleanser">清單裡沒有潔面，記得先把臉洗乾淨。</string>
+
+    <!-- 拍照紀錄 -->
+    <string name="camera_permission_message">拍照需要相機權限。照片只存在這支手機的 app 裡。</string>
+    <string name="camera_permission_allow">允許使用相機</string>
+    <string name="camera_permission_settings">沒有跳出詢問？到系統設定開啟</string>
+    <string name="camera_tip">素顏、同一個位置和光線，對比才準。</string>
+    <string name="camera_capture">拍照</string>
+    <string name="camera_retake">重拍</string>
+    <string name="camera_failed">沒有拍成功，再試一次。</string>
+    <string name="photo_description">膚況照片</string>
+    <string name="photo_missing">找不到照片</string>
+    <string name="record_feeling">今天覺得膚況</string>
+    <string name="record_symptoms">有哪些狀況（可複選）</string>
+    <string name="record_note">備註（選填）</string>
+    <string name="record_pick_feeling">先選今天的膚況</string>
+    <string name="record_delete_title">刪除這筆紀錄？</string>
+    <string name="record_delete_message">照片會一起刪除，無法復原。</string>
+    <string name="pause_title">要暫停功效成分嗎？</string>
+    <string name="pause_message">你勾了刺痛。暫停後，今天頁 7 天內只排清潔和保濕。持續不舒服請看醫師。</string>
+    <string name="pause_confirm">暫停 7 天</string>
+    <string name="pause_dismiss">先不用</string>
+    <string name="diary_empty">還沒有紀錄，到「拍照」拍第一張。</string>
+    <string name="compare_start">選兩張對比</string>
+    <string name="compare_show">看對比（%1$d / 2）</string>
+    <string name="compare_selected">已選</string>
+    <string name="compare_title">前後對比</string>
+    <string name="compare_back">回到紀錄</string>
+    <string name="feeling_good">好</string>
+    <string name="feeling_normal">普通</string>
+    <string name="feeling_bad">不好</string>
+    <string name="symptom_acne">痘痘</string>
+    <string name="symptom_redness">泛紅</string>
+    <string name="symptom_dry">乾燥</string>
+    <string name="symptom_oily">出油</string>
+    <string name="symptom_stinging">刺痛</string>
 </resources>
