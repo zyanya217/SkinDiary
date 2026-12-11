@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">膚日記</string>
+    <string name="tab_today">今天</string>
+    <string name="tab_camera">拍照</string>
+    <string name="tab_diary">紀錄</string>
+    <string name="tab_shelf">保養櫃</string>
+</resources>

@@ -1,0 +1,78 @@
+package app.skindiary.navigation
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import app.skindiary.feature.diary.CameraScreen
+import app.skindiary.feature.diary.DiaryScreen
+import app.skindiary.feature.goals.GoalsScreen
+import app.skindiary.feature.shelf.AddProductScreen
+import app.skindiary.feature.shelf.ShelfScreen
+import app.skindiary.feature.today.TodayScreen
+
+@Composable
+fun SkinDiaryNavHost() {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    Scaffold(
+        bottomBar = {
+            // 問卷和新增產品是子頁面，不顯示底部列
+            if (Tab.entries.any { it.route == currentRoute }) {
+                NavigationBar {
+                    Tab.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = currentRoute == tab.route,
+                            onClick = {
+                                navController.navigate(tab.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                            label = { Text(stringResource(tab.label)) },
+                        )
+                    }
+                }
+            }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = Routes.TODAY,
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            composable(Routes.TODAY) {
+                TodayScreen(onEditGoals = { navController.navigate(Routes.GOALS) })
+            }
+            composable(Routes.CAMERA) { CameraScreen() }
+            composable(Routes.DIARY) { DiaryScreen() }
+            composable(Routes.SHELF) {
+                ShelfScreen(onAddProduct = { navController.navigate(Routes.ADD_PRODUCT) })
+            }
+            composable(Routes.GOALS) {
+                GoalsScreen(onDone = { navController.popBackStack() })
+            }
+            composable(Routes.ADD_PRODUCT) {
+                AddProductScreen(onDone = { navController.popBackStack() })
+            }
+        }
+    }
+}
