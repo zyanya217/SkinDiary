@@ -1,17 +1,62 @@
-# 膚日記（第 1 步：骨架）
+# 膚日記
+
+記錄膚況、管理手邊保養品、安排晚間保養的 Android app。自己和身邊的人使用。
+
+## 目前進度
+- [x] 專案骨架：主題、底部導覽、Hilt
+- [x] 保養櫃：新增、編輯、刪除，依到期日排序，30 天內標示快到期
+- [x] 膚況問卷：想改善的項目、膚質、目前狀況
+- [x] 畫面文字集中在 `res/values/strings.xml`
+- [x] 推薦規則和「今天」的晚間保養清單，可打勾記錄
+- [ ] 拍照紀錄和前後對比
+- [ ] 到期提醒
+- [ ] 第二版：MediaPipe 膚況指標、雷達圖、條碼掃描
 
 ## 環境
-- Android Studio 需支援 AGP 9.6（太舊請先更新）
+- AGP 9.4.0、Gradle 9.8.2、Kotlin 2.4.20
 - JDK 17 以上、SDK Platform 37.1
 - minSdk 31
 
-## 這包有什麼
-主題色、底部導覽、6 個空畫面、Hilt 設定、照片的備份排除規則。
+## 技術
+Compose、Navigation Compose、ViewModel + StateFlow、Hilt、Room、DataStore
 
-## 還沒有
-Room、DataStore、CameraX、推薦規則、到期提醒。
+## 結構
+```
+app/src/main/java/app/skindiary/
+├─ data/        Room（產品）、DataStore（問卷）
+├─ domain/      純 Kotlin 邏輯，不依賴 Android
+├─ feature/     today、goals、shelf、diary
+├─ navigation/  路由和底部導覽
+└─ ui/          主題、共用元件、enum 對應的文字
+```
 
-## 已確認的推薦規則（第 4 步實作）
-- 懷孕或哺乳：酸類和 A 醇都不推薦
-- 酸類每週最多 2 次、至少隔 2 天；敏感肌每週 1 次
-- 刺痛脫皮：停酸和 A 醇 7 天
+## 開發慣例
+- 畫面文字一律放 `strings.xml`
+- `domain/` 不放文字和 Android 類別；enum 的顯示名稱在 `ui/Labels.kt` 對應
+- `app/schemas/` 是 Room 的資料庫結構紀錄，要一起版控，升級資料庫時需要
+
+## 測試
+```bash
+./gradlew testDebugUnitTest
+```
+
+## 推薦規則
+程式在 `domain/Routine.kt`。
+
+- 順序：潔面 → 化妝水 → 精華 → 乳液／乳霜；過期、防曬、「其他」類型不排
+- 一晚最多一瓶功效產品
+- 懷孕或哺乳、使用皮膚科藥物：不安排任何功效成分
+- 刺痛脫皮：7 天內只做清潔和保濕
+- 酸類：每週最多 2 次（敏感肌 1 次），兩次中間至少空 2 天
+- 挑酸：粉刺、痘痘、毛孔優先水楊酸；暗沉優先杏仁酸；沒選這些項目就不排酸
+- 不用酸的晚上排 A 醇，每週最多 2 次
+- 過氧化苯、對苯二酚不自動安排
+- 次數以「打勾」紀錄計算
+- 只判斷勾選的成分，「其他成分」的文字不會判斷
+
+本 app 只提供一般保養提醒，不做診斷或治療建議。
+
+## 隱私
+- 資料存在手機，沒有後端
+- 照片（之後放 `filesDir/photos/`）已排除在雲端備份和換機轉移之外
+- 問卷答案和產品清單目前會跟著 Android 自動備份

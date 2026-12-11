@@ -3,6 +3,7 @@ package app.skindiary.data
 import android.content.Context
 import androidx.room.Room
 import app.skindiary.data.product.ProductDao
+import app.skindiary.data.routine.UsageLogDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,8 +17,13 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "skindiary.db").build()
+        Room.databaseBuilder(context, AppDatabase::class.java, "skindiary.db")
+            .addMigrations(MIGRATION_1_2)
+            .build()
 
     @Provides
     fun provideProductDao(database: AppDatabase): ProductDao = database.productDao()
+
+    @Provides
+    fun provideUsageLogDao(database: AppDatabase): UsageLogDao = database.usageLogDao()
 }

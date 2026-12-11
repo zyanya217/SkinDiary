@@ -20,13 +20,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.skindiary.R
 import app.skindiary.domain.Category
 import app.skindiary.domain.Ingredient
 import app.skindiary.ui.components.ScreenScaffold
+import app.skindiary.ui.labelRes
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -42,33 +45,37 @@ fun ProductFormScreen(
     }
 
     ScreenScaffold(
-        eyebrow = if (viewModel.isEditing) "edit item" else "new item",
-        title = if (viewModel.isEditing) "編輯保養品" else "新增保養品",
+        eyebrow = stringResource(
+            if (viewModel.isEditing) R.string.eyebrow_edit_product else R.string.eyebrow_new_product,
+        ),
+        title = stringResource(
+            if (viewModel.isEditing) R.string.title_edit_product else R.string.title_new_product,
+        ),
         modifier = Modifier.imePadding(),
     ) {
-        TextButton(onClick = onDone) { Text("‹ 回保養櫃") }
+        TextButton(onClick = onDone) { Text(stringResource(R.string.back_to_shelf)) }
         if (state.isLoading) return@ScreenScaffold
 
         OutlinedTextField(
             value = state.name,
             onValueChange = { value -> viewModel.update { it.copy(name = value) } },
-            label = { Text("產品名稱") },
+            label = { Text(stringResource(R.string.product_name)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Text("類型", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.product_category), style = MaterialTheme.typography.titleMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Category.entries.forEach { category ->
                 FilterChip(
                     selected = state.category == category,
                     onClick = { viewModel.update { it.copy(category = category) } },
-                    label = { Text(category.label) },
+                    label = { Text(stringResource(category.labelRes)) },
                 )
             }
         }
 
-        Text("主要成分（可複選）", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.product_ingredients), style = MaterialTheme.typography.titleMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Ingredient.entries.forEach { ingredient ->
                 val selected = ingredient in state.ingredients
@@ -85,7 +92,7 @@ fun ProductFormScreen(
                             )
                         }
                     },
-                    label = { Text(ingredient.label) },
+                    label = { Text(stringResource(ingredient.labelRes)) },
                 )
             }
         }
@@ -94,12 +101,12 @@ fun ProductFormScreen(
             OutlinedTextField(
                 value = state.salicylicPercent,
                 onValueChange = { value -> viewModel.update { it.copy(salicylicPercent = value) } },
-                label = { Text("水楊酸濃度 %（選填）") },
+                label = { Text(stringResource(R.string.product_salicylic_percent)) },
                 isError = !state.isPercentValid,
                 supportingText = if (state.isPercentValid) {
                     null
                 } else {
-                    { Text("請輸入 0 到 100 的數字") }
+                    { Text(stringResource(R.string.product_percent_error)) }
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
@@ -110,14 +117,14 @@ fun ProductFormScreen(
         OutlinedTextField(
             value = state.otherIngredients,
             onValueChange = { value -> viewModel.update { it.copy(otherIngredients = value) } },
-            label = { Text("其他成分（選填）") },
+            label = { Text(stringResource(R.string.product_other_ingredients)) },
             modifier = Modifier.fillMaxWidth(),
         )
 
-        DateField("保存期限", state.expiryDate) { date ->
+        DateField(stringResource(R.string.product_expiry_date), state.expiryDate) { date ->
             viewModel.update { it.copy(expiryDate = date) }
         }
-        DateField("開封日期", state.openedDate) { date ->
+        DateField(stringResource(R.string.product_opened_date), state.openedDate) { date ->
             viewModel.update { it.copy(openedDate = date) }
         }
 
@@ -126,11 +133,12 @@ fun ProductFormScreen(
             enabled = state.canSave,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(if (viewModel.isEditing) "儲存" else "放進保養櫃")
+            val action = if (viewModel.isEditing) R.string.save else R.string.product_add_to_shelf
+            Text(stringResource(action))
         }
         if (viewModel.isEditing) {
             TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) {
-                Text("刪除這瓶")
+                Text(stringResource(R.string.product_delete))
             }
         }
     }
@@ -138,18 +146,18 @@ fun ProductFormScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("刪除這瓶？") },
-            text = { Text("刪除後無法復原。") },
+            title = { Text(stringResource(R.string.product_delete_title)) },
+            text = { Text(stringResource(R.string.product_delete_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         confirmDelete = false
                         viewModel.delete()
                     },
-                ) { Text("刪除") }
+                ) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text("取消") }
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }

@@ -16,6 +16,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import app.skindiary.R
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -28,10 +30,11 @@ fun DateField(label: String, date: LocalDate?, onChange: (LocalDate?) -> Unit) {
 
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         OutlinedButton(onClick = { showPicker = true }, modifier = Modifier.weight(1f)) {
-            Text("$label：${date?.toDisplayText() ?: "未填"}")
+            val value = date?.toDisplayText() ?: stringResource(R.string.date_empty)
+            Text(stringResource(R.string.date_field, label, value))
         }
         if (date != null) {
-            TextButton(onClick = { onChange(null) }) { Text("清除") }
+            TextButton(onClick = { onChange(null) }) { Text(stringResource(R.string.clear)) }
         }
     }
 
@@ -53,10 +56,10 @@ fun DateField(label: String, date: LocalDate?, onChange: (LocalDate?) -> Unit) {
                         }
                         showPicker = false
                     },
-                ) { Text("確定") }
+                ) { Text(stringResource(R.string.confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { showPicker = false }) { Text("取消") }
+                TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.cancel)) }
             },
         ) {
             DatePicker(state = pickerState)

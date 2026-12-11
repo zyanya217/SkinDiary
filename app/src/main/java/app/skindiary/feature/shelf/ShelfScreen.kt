@@ -14,14 +14,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.skindiary.R
 import app.skindiary.domain.ExpiryStatus
+import app.skindiary.domain.OpenedDuration
 import app.skindiary.domain.Product
 import app.skindiary.domain.expiryStatus
-import app.skindiary.domain.openedLabel
+import app.skindiary.domain.openedDuration
 import app.skindiary.ui.components.ScreenScaffold
+import app.skindiary.ui.labelRes
 import app.skindiary.ui.theme.AmberSoft
 import app.skindiary.ui.theme.RoseSoft
 import app.skindiary.ui.theme.SageSoft
@@ -36,13 +40,16 @@ fun ShelfScreen(
     val products by viewModel.products.collectAsStateWithLifecycle()
     val today = LocalDate.now()
 
-    ScreenScaffold(eyebrow = "my shelf", title = "我的保養櫃") {
+    ScreenScaffold(
+        eyebrow = stringResource(R.string.eyebrow_shelf),
+        title = stringResource(R.string.title_shelf),
+    ) {
         Button(onClick = onAddProduct, modifier = Modifier.fillMaxWidth()) {
-            Text("＋ 新增保養品")
+            Text(stringResource(R.string.shelf_add))
         }
         val list = products ?: return@ScreenScaffold
         if (list.isEmpty()) {
-            Text("還沒有保養品，先放一瓶進來吧。")
+            Text(stringResource(R.string.shelf_empty))
         }
         list.forEach { product ->
             ProductCard(product, today, onClick = { onEditProduct(product.id) })
@@ -54,10 +61,10 @@ fun ShelfScreen(
 private fun ProductCard(product: Product, today: LocalDate, onClick: () -> Unit) {
     val status = expiryStatus(product.expiryDate, today)
     val info = listOfNotNull(
-        product.category.label,
-        product.expiryDate?.let { "期限 ${it.toDisplayText()}" },
-        openedLabel(product.openedDate, today),
-    ).joinToString("・")
+        stringResource(product.category.labelRes),
+        product.expiryDate?.let { stringResource(R.string.shelf_expiry, it.toDisplayText()) },
+        openedDuration(product.openedDate, today)?.let { openedText(it) },
+    ).joinToString(stringResource(R.string.info_separator))
 
     Surface(
         onClick = onClick,
@@ -87,16 +94,22 @@ private fun ProductCard(product: Product, today: LocalDate, onClick: () -> Unit)
 }
 
 @Composable
+private fun openedText(duration: OpenedDuration): String = when (duration) {
+    is OpenedDuration.Months -> stringResource(R.string.shelf_opened_months, duration.count)
+    is OpenedDuration.Days -> stringResource(R.string.shelf_opened_days, duration.count)
+}
+
+@Composable
 private fun StatusBadge(status: ExpiryStatus) {
-    val (text, color) = when (status) {
-        ExpiryStatus.EXPIRED -> "已過期" to RoseSoft
-        ExpiryStatus.EXPIRING_SOON -> "快到期" to AmberSoft
-        ExpiryStatus.OK -> "使用中" to SageSoft
+    val (textRes, color) = when (status) {
+        ExpiryStatus.EXPIRED -> R.string.status_expired to RoseSoft
+        ExpiryStatus.EXPIRING_SOON -> R.string.status_expiring_soon to AmberSoft
+        ExpiryStatus.OK -> R.string.status_in_use to SageSoft
         ExpiryStatus.UNKNOWN -> return
     }
     Surface(shape = RoundedCornerShape(12.dp), color = color) {
         Text(
-            text,
+            stringResource(textRes),
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
         )

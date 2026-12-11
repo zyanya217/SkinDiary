@@ -1,7 +1,135 @@
 <resources>
     <string name="app_name">膚日記</string>
+
+    <!-- 底部導覽 -->
     <string name="tab_today">今天</string>
     <string name="tab_camera">拍照</string>
     <string name="tab_diary">紀錄</string>
     <string name="tab_shelf">保養櫃</string>
+
+    <!-- 共用 -->
+    <string name="done">完成</string>
+    <string name="save">儲存</string>
+    <string name="delete">刪除</string>
+    <string name="cancel">取消</string>
+    <string name="confirm">確定</string>
+    <string name="clear">清除</string>
+    <string name="list_separator">、</string>
+    <string name="info_separator">・</string>
+
+    <!-- 今天 -->
+    <string name="eyebrow_today">tonight\'s care</string>
+    <string name="title_today">今晚，溫柔一點</string>
+    <string name="today_intro">先花一分鐘認識你的肌膚。</string>
+    <string name="today_fill_goals">填寫膚況問卷</string>
+    <string name="today_edit_goals">修改膚況問卷</string>
+
+    <!-- 問卷 -->
+    <string name="eyebrow_goals">about your skin</string>
+    <string name="title_goals">想讓肌膚變得怎樣？</string>
+    <string name="back_to_today">‹ 回今天</string>
+    <string name="goals_section_goals">想改善的地方（可複選）</string>
+    <string name="goals_section_skin_type">你的膚質（單選）</string>
+    <string name="goals_section_status">目前有這些狀況嗎？</string>
+    <string name="status_pregnant">懷孕或哺乳</string>
+    <string name="status_medication">使用皮膚科藥物</string>
+    <string name="status_irritated">最近刺痛脫皮</string>
+    <string name="status_none">都沒有</string>
+    <string name="goals_hint">這會影響推薦的成分。懷孕或用藥中，請先問醫師。</string>
+    <string name="goals_pick_skin_type">先選一個膚質</string>
+
+    <!-- 保養櫃 -->
+    <string name="eyebrow_shelf">my shelf</string>
+    <string name="title_shelf">我的保養櫃</string>
+    <string name="shelf_add">＋ 新增保養品</string>
+    <string name="shelf_empty">還沒有保養品，先放一瓶進來吧。</string>
+    <string name="shelf_expiry">期限 %1$s</string>
+    <string name="shelf_opened_months">開封 %1$d 個月</string>
+    <string name="shelf_opened_days">開封 %1$d 天</string>
+    <string name="status_expired">已過期</string>
+    <string name="status_expiring_soon">快到期</string>
+    <string name="status_in_use">使用中</string>
+
+    <!-- 新增／編輯保養品 -->
+    <string name="eyebrow_new_product">new item</string>
+    <string name="eyebrow_edit_product">edit item</string>
+    <string name="title_new_product">新增保養品</string>
+    <string name="title_edit_product">編輯保養品</string>
+    <string name="back_to_shelf">‹ 回保養櫃</string>
+    <string name="product_name">產品名稱</string>
+    <string name="product_category">類型</string>
+    <string name="product_ingredients">主要成分（可複選）</string>
+    <string name="product_salicylic_percent" formatted="false">水楊酸濃度 %（選填）</string>
+    <string name="product_percent_error">請輸入 0 到 100 的數字</string>
+    <string name="product_other_ingredients">其他成分（選填）</string>
+    <string name="product_expiry_date">保存期限</string>
+    <string name="product_opened_date">開封日期</string>
+    <string name="date_field">%1$s：%2$s</string>
+    <string name="date_empty">未填</string>
+    <string name="product_add_to_shelf">放進保養櫃</string>
+    <string name="product_delete">刪除這瓶</string>
+    <string name="product_delete_title">刪除這瓶？</string>
+    <string name="product_delete_message">刪除後無法復原。</string>
+
+    <!-- 拍照與紀錄 -->
+    <string name="eyebrow_camera">daily photo</string>
+    <string name="title_camera">今天的素顏</string>
+    <string name="camera_placeholder">相機會放在這裡。</string>
+    <string name="eyebrow_diary">skin diary</string>
+    <string name="title_diary">跟上次的自己比</string>
+    <string name="diary_placeholder">紀錄和前後對比會放在這裡。</string>
+
+    <!-- 產品類型 -->
+    <string name="category_cleanser">潔面</string>
+    <string name="category_toner">化妝水</string>
+    <string name="category_serum">精華</string>
+    <string name="category_cream">乳液／乳霜</string>
+    <string name="category_sunscreen">防曬</string>
+    <string name="category_other">其他</string>
+
+    <!-- 成分 -->
+    <string name="ingredient_salicylic">水楊酸</string>
+    <string name="ingredient_mandelic">杏仁酸</string>
+    <string name="ingredient_glycolic">甘醇酸</string>
+    <string name="ingredient_lactic">乳酸</string>
+    <string name="ingredient_retinoid">A 醇／A 酸類</string>
+    <string name="ingredient_benzoyl_peroxide">過氧化苯</string>
+    <string name="ingredient_hydroquinone">對苯二酚</string>
+
+    <!-- 想改善的項目 -->
+    <string name="goal_blackheads">粉刺</string>
+    <string name="goal_acne">痘痘</string>
+    <string name="goal_pores">毛孔</string>
+    <string name="goal_dullness">暗沉</string>
+    <string name="goal_redness">泛紅</string>
+    <string name="goal_fine_lines">細紋</string>
+    <string name="goal_hydration">保濕</string>
+
+    <!-- 膚質 -->
+    <string name="skin_type_dry">乾性</string>
+    <string name="skin_type_oily">油性</string>
+    <string name="skin_type_combination">混合肌</string>
+    <string name="skin_type_normal">中性</string>
+    <string name="skin_type_sensitive">敏感肌</string>
+
+    <!-- 今晚清單 -->
+    <string name="today_empty_shelf">先到「保養櫃」放進手邊的保養品，才能排今晚的清單。</string>
+    <string name="today_highlight">今天的主角</string>
+    <string name="today_rest_title">溫和保濕</string>
+    <string name="today_no_steps">目前沒有可以排入的產品。</string>
+    <string name="today_progress">晚間保養順序　%1$d / %2$d</string>
+    <string name="step_label">%1$d. %2$s</string>
+    <string name="reason_acid">依你想改善的項目安排。今晚不要再疊其他酸或 A 醇。</string>
+    <string name="reason_retinoid">今晚不用酸，換 A 醇上場。</string>
+    <string name="reason_pause_pregnant">懷孕或哺乳期間先不用酸和功效成分，用藥保養請先問醫師。</string>
+    <string name="reason_pause_medication">你正在使用皮膚科藥物，先照醫囑，不另外安排功效成分。</string>
+    <string name="reason_pause_irritated">皮膚在鬧脾氣，7 天內只做清潔和保濕。持續不舒服請看醫師。</string>
+    <string name="reason_rest">今晚休息一下，基礎保養就好。</string>
+    <string name="reason_no_active_product">保養櫃裡沒有可安排的功效產品，做基礎保養就好。</string>
+    <string name="note_patch_test">第一次記錄使用這瓶，先在小範圍測試。</string>
+    <string name="note_skip_if_broken_skin">有傷口或紅腫，今晚就跳過酸。</string>
+    <string name="note_sunscreen">最近有用酸，白天記得防曬。</string>
+    <string name="note_not_auto_scheduled">過氧化苯、對苯二酚不會自動安排，請照醫囑或產品指示使用。</string>
+    <string name="note_expired_skipped">有過期的產品，沒有排進清單。</string>
+    <string name="note_no_cleanser">清單裡沒有潔面，記得先把臉洗乾淨。</string>
 </resources>

@@ -33,8 +33,8 @@ class ExpiryTest {
 
     @Test
     fun opened() {
-        assertNull(openedLabel(null, today))
-        assertEquals("開封 10 天", openedLabel(today.minusDays(10), today))
-        assertEquals("開封 2 個月", openedLabel(today.minusMonths(2), today))
+        assertNull(openedDuration(null, today))
+        assertEquals(OpenedDuration.Days(10), openedDuration(today.minusDays(10), today))
+        assertEquals(OpenedDuration.Months(2), openedDuration(today.minusMonths(2), today))
     }
 }

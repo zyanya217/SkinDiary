@@ -21,12 +21,17 @@ fun expiryStatus(expiryDate: LocalDate?, today: LocalDate): ExpiryStatus {
 fun List<Product>.sortedByExpiry(): List<Product> =
     sortedWith(compareBy<Product, LocalDate?>(nullsLast()) { it.expiryDate }.thenBy { it.name })
 
-fun openedLabel(openedDate: LocalDate?, today: LocalDate): String? {
+sealed interface OpenedDuration {
+    data class Months(val count: Long) : OpenedDuration
+    data class Days(val count: Long) : OpenedDuration
+}
+
+fun openedDuration(openedDate: LocalDate?, today: LocalDate): OpenedDuration? {
     if (openedDate == null) return null
     val months = ChronoUnit.MONTHS.between(openedDate, today)
     return if (months >= 1) {
-        "開封 $months 個月"
+        OpenedDuration.Months(months)
     } else {
-        "開封 ${ChronoUnit.DAYS.between(openedDate, today).coerceAtLeast(0)} 天"
+        OpenedDuration.Days(ChronoUnit.DAYS.between(openedDate, today).coerceAtLeast(0))
     }
 }
