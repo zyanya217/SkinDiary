@@ -1,5 +1,6 @@
 package app.skindiary.navigation
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -12,14 +13,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import app.skindiary.feature.diary.CameraScreen
 import app.skindiary.feature.diary.DiaryScreen
 import app.skindiary.feature.goals.GoalsScreen
-import app.skindiary.feature.shelf.AddProductScreen
+import app.skindiary.feature.shelf.ProductFormScreen
 import app.skindiary.feature.shelf.ShelfScreen
 import app.skindiary.feature.today.TodayScreen
 
@@ -57,7 +60,9 @@ fun SkinDiaryNavHost() {
         NavHost(
             navController = navController,
             startDestination = Routes.TODAY,
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
         ) {
             composable(Routes.TODAY) {
                 TodayScreen(onEditGoals = { navController.navigate(Routes.GOALS) })
@@ -65,13 +70,24 @@ fun SkinDiaryNavHost() {
             composable(Routes.CAMERA) { CameraScreen() }
             composable(Routes.DIARY) { DiaryScreen() }
             composable(Routes.SHELF) {
-                ShelfScreen(onAddProduct = { navController.navigate(Routes.ADD_PRODUCT) })
+                ShelfScreen(
+                    onAddProduct = { navController.navigate(Routes.productForm()) },
+                    onEditProduct = { navController.navigate(Routes.productForm(it)) },
+                )
             }
             composable(Routes.GOALS) {
                 GoalsScreen(onDone = { navController.popBackStack() })
             }
-            composable(Routes.ADD_PRODUCT) {
-                AddProductScreen(onDone = { navController.popBackStack() })
+            composable(
+                route = Routes.PRODUCT_FORM,
+                arguments = listOf(
+                    navArgument(Routes.ARG_PRODUCT_ID) {
+                        type = NavType.LongType
+                        defaultValue = 0L
+                    },
+                ),
+            ) {
+                ProductFormScreen(onDone = { navController.popBackStack() })
             }
         }
     }

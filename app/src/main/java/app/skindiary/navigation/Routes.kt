@@ -10,7 +10,12 @@ object Routes {
     const val DIARY = "diary"
     const val SHELF = "shelf"
     const val GOALS = "goals"
-    const val ADD_PRODUCT = "shelf/add"
+
+    /** productId = 0 代表新增 */
+    const val ARG_PRODUCT_ID = "productId"
+    const val PRODUCT_FORM = "shelf/form?$ARG_PRODUCT_ID={$ARG_PRODUCT_ID}"
+
+    fun productForm(productId: Long = 0L) = "shelf/form?$ARG_PRODUCT_ID=$productId"
 }
 
 enum class Tab(
