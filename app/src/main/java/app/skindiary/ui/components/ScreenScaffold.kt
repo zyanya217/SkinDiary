@@ -21,6 +21,7 @@ fun ScreenScaffold(
     eyebrow: String,
     title: String,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -38,6 +39,13 @@ fun ScreenScaffold(
                 fontStyle = FontStyle.Italic,
             )
             Text(text = title, style = MaterialTheme.typography.headlineSmall)
+            subtitle?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         content()
     }

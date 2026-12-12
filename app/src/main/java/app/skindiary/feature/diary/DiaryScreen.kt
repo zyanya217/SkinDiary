@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,16 +25,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.skindiary.R
 import app.skindiary.domain.Metric
 import app.skindiary.domain.RadarData
+import app.skindiary.domain.RadarHighlights
+import app.skindiary.domain.radarHighlights
 import app.skindiary.domain.SkinRecord
 import app.skindiary.feature.shelf.toDisplayText
 import app.skindiary.ui.components.PhotoImage
@@ -41,9 +47,11 @@ import app.skindiary.ui.components.RadarChart
 import app.skindiary.ui.components.ScreenScaffold
 import app.skindiary.ui.labelRes
 import app.skindiary.ui.messageRes
+import app.skindiary.ui.theme.RoseSoft
+import app.skindiary.ui.theme.SageSoft
 
 @Composable
-fun DiaryScreen(viewModel: DiaryViewModel = hiltViewModel()) {
+fun DiaryScreen(onRetake: () -> Unit, viewModel: DiaryViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var deleting by remember { mutableStateOf<SkinRecord?>(null) }
     val current = state
@@ -78,6 +86,18 @@ fun DiaryScreen(viewModel: DiaryViewModel = hiltViewModel()) {
 
         if (current.records.isNotEmpty()) {
             item { RadarSection(current.radar) }
+            current.radar?.let { radar ->
+                item { Highlights(radarHighlights(radar)) }
+                item { AdviceCard() }
+            }
+        }
+        item {
+            Button(
+                onClick = onRetake,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) {
+                Text(stringResource(R.string.diary_retake), fontWeight = FontWeight.Bold)
+            }
         }
 
         if (current.records.isEmpty()) {
@@ -237,28 +257,91 @@ private fun RecordText(record: SkinRecord) {
 
 @Composable
 private fun RadarSection(radar: RadarData?) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.radar_title), style = MaterialTheme.typography.titleMedium)
-        if (radar == null) {
-            Text(stringResource(R.string.radar_empty), style = MaterialTheme.typography.bodySmall)
-            return
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (radar == null) {
+                Text(stringResource(R.string.radar_empty), style = MaterialTheme.typography.bodySmall)
+                return@Column
+            }
+            RadarChart(
+                labels = Metric.entries.map { stringResource(it.labelRes) },
+                values = Metric.entries.map { radar.values.getValue(it).toFloat() },
+            )
+            Text(
+                stringResource(
+                    R.string.radar_dates,
+                    radar.baselineDate.toDisplayText(),
+                    radar.latestDate.toDisplayText(),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(R.string.radar_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Text(
-            stringResource(
-                R.string.radar_dates,
-                radar.baselineDate.toDisplayText(),
-                radar.latestDate.toDisplayText(),
-            ),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        RadarChart(
-            labels = Metric.entries.map { stringResource(it.labelRes) },
-            values = Metric.entries.map { radar.values.getValue(it).toFloat() },
-        )
-        Text(
-            stringResource(R.string.radar_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    }
+}
+
+@Composable
+private fun Highlights(highlights: RadarHighlights) {
+    if (highlights.best == null && highlights.weakest == null) return
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        highlights.best?.let {
+            HighlightCard(
+                title = stringResource(R.string.summary_best),
+                metric = stringResource(it.labelRes),
+                color = SageSoft,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        highlights.weakest?.let {
+            HighlightCard(
+                title = stringResource(R.string.summary_weakest),
+                metric = stringResource(it.labelRes),
+                color = RoseSoft,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HighlightCard(title: String, metric: String, color: Color, modifier: Modifier) {
+    Surface(shape = RoundedCornerShape(16.dp), color = color, modifier = modifier) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.bodySmall)
+            Text(metric, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun AdviceCard() {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(stringResource(R.string.advice_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.advice_body), style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }

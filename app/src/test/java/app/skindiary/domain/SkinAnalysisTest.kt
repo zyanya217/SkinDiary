@@ -156,4 +156,34 @@ class SkinAnalysisTest {
         assertEquals(AnalysisIssue.FACE_TOO_FAR, checkPose(0.0, 0.1))
         assertEquals(AnalysisIssue.FACE_TOO_CLOSE, checkPose(0.0, 0.9))
     }
+
+    @Test
+    fun checkStatesFollowGateOrder() {
+        assertTrue(checkStates(null).values.all { it == CheckState.PASS })
+        val light = checkStates(AnalysisIssue.TOO_DARK)
+        assertEquals(CheckState.FAIL, light[CheckItem.LIGHT])
+        assertEquals(CheckState.PASS, light[CheckItem.ANGLE])
+        val tilted = checkStates(AnalysisIssue.TILTED)
+        assertEquals(CheckState.FAIL, tilted[CheckItem.ANGLE])
+        assertEquals(CheckState.UNKNOWN, tilted[CheckItem.LIGHT])
+        val far = checkStates(AnalysisIssue.FACE_TOO_FAR)
+        assertEquals(CheckState.PASS, far[CheckItem.ANGLE])
+        assertEquals(CheckState.FAIL, far[CheckItem.DISTANCE])
+        assertTrue(checkStates(AnalysisIssue.NO_FACE).values.all { it == CheckState.UNKNOWN })
+    }
+
+    @Test
+    fun highlightsBestAndWeakestOnly() {
+        val date = java.time.LocalDate.of(2026, 12, 1)
+        fun radar(values: Map<Metric, Double>) = RadarData(values, date, date)
+        val mixed = radar(
+            mapOf(
+                Metric.REDNESS to 0.5, Metric.OILINESS to 0.7, Metric.DULLNESS to 0.5,
+                Metric.BLEMISHES to 0.9, Metric.ROUGHNESS to 0.3,
+            ),
+        )
+        assertEquals(RadarHighlights(Metric.BLEMISHES, Metric.ROUGHNESS), radarHighlights(mixed))
+        val flat = radar(Metric.entries.associateWith { 0.5 })
+        assertEquals(RadarHighlights(null, null), radarHighlights(flat))
+    }
 }

@@ -115,8 +115,9 @@
     <string name="today_highlight">今天的主角</string>
     <string name="today_rest_title">溫和保濕</string>
     <string name="today_no_steps">目前沒有可以排入的產品。</string>
-    <string name="today_progress">晚間保養順序　%1$d / %2$d</string>
-    <string name="step_label">%1$d. %2$s</string>
+    <string name="today_steps_title">晚間保養順序</string>
+    <string name="today_progress">%1$d / %2$d 完成</string>
+    <string name="today_date_pattern" translatable="false">M 月 d 日 EEEE</string>
     <string name="reason_acid">依你想改善的項目安排。今晚不要再疊其他酸或 A 醇。</string>
     <string name="reason_retinoid">今晚不用酸，換 A 醇上場。</string>
     <string name="reason_pause_pregnant">懷孕或哺乳期間先不用酸和功效成分，用藥保養請先問醫師。</string>
@@ -135,7 +136,10 @@
     <string name="camera_permission_message">拍照需要相機權限。照片只存在這支手機的 app 裡。</string>
     <string name="camera_permission_allow">允許使用相機</string>
     <string name="camera_permission_settings">沒有跳出詢問？到系統設定開啟</string>
-    <string name="camera_tip">素顏、同一個位置和光線。臉對準圓圈，雙眼放進眼睛圈、嘴巴放進嘴巴圈，拍照時保持不動（會連拍 3 張）。</string>
+    <string name="camera_tip">把臉放進框框裡，表情放鬆</string>
+    <string name="camera_tip_detail">素顏、同一個位置和光線。雙眼放進眼睛圈、嘴巴放進嘴巴圈，連拍 3 張時保持不動。</string>
+    <string name="camera_privacy">照片只存在這支手機</string>
+    <string name="camera_close">關閉</string>
     <string name="camera_capture">拍照</string>
     <string name="camera_capturing">連拍中，請保持不動…</string>
     <string name="camera_retake">重拍</string>
@@ -169,9 +173,23 @@
 
     <!-- 照片分析 -->
     <string name="record_analyzing">分析中…</string>
-    <string name="radar_title">跟基準比</string>
+    <string name="record_saving">儲存中…</string>
+    <string name="check_light_ok">光線足夠</string>
+    <string name="check_light_bad">光線不佳</string>
+    <string name="check_light_unknown">光線未檢查</string>
+    <string name="check_angle_ok">角度正面</string>
+    <string name="check_angle_bad">角度歪了</string>
+    <string name="check_angle_unknown">角度未檢查</string>
+    <string name="check_distance_ok">距離剛好</string>
+    <string name="check_distance_bad">距離不對</string>
+    <string name="check_distance_unknown">距離未檢查</string>
+    <string name="summary_best">進步最多</string>
+    <string name="summary_weakest">還可以加油</string>
+    <string name="advice_title">小建議</string>
+    <string name="advice_body">下次在同一個位置、同樣光線拍，比較才準。照片分析只是粗略估計，不是診斷。</string>
+    <string name="diary_retake">再拍一次</string>
     <string name="radar_empty">累積兩筆有分數的紀錄後，這裡會顯示變化。</string>
-    <string name="radar_dates">基準：%1$s　最新：%2$s</string>
+    <string name="radar_dates">實線：%2$s　虛線：%1$s（基準）</string>
     <string name="radar_hint">越往外越好，虛線是基準。這是用照片粗略估計的，光線不同會有誤差，只能看變化，不是診斷。</string>
     <string name="baseline_tag">基準</string>
     <string name="baseline_set">設為基準</string>

@@ -5,6 +5,8 @@ import app.skindiary.R
 import app.skindiary.domain.Category
 import app.skindiary.domain.Goal
 import app.skindiary.domain.AnalysisIssue
+import app.skindiary.domain.CheckItem
+import app.skindiary.domain.CheckState
 import app.skindiary.domain.Ingredient
 import app.skindiary.domain.Metric
 import app.skindiary.domain.RoutineNote
@@ -108,6 +110,25 @@ val Metric.labelRes: Int
         Metric.BLEMISHES -> R.string.metric_blemishes
         Metric.ROUGHNESS -> R.string.metric_roughness
     }
+
+@StringRes
+fun checkLabelRes(item: CheckItem, state: CheckState): Int = when (item) {
+    CheckItem.LIGHT -> when (state) {
+        CheckState.PASS -> R.string.check_light_ok
+        CheckState.FAIL -> R.string.check_light_bad
+        CheckState.UNKNOWN -> R.string.check_light_unknown
+    }
+    CheckItem.ANGLE -> when (state) {
+        CheckState.PASS -> R.string.check_angle_ok
+        CheckState.FAIL -> R.string.check_angle_bad
+        CheckState.UNKNOWN -> R.string.check_angle_unknown
+    }
+    CheckItem.DISTANCE -> when (state) {
+        CheckState.PASS -> R.string.check_distance_ok
+        CheckState.FAIL -> R.string.check_distance_bad
+        CheckState.UNKNOWN -> R.string.check_distance_unknown
+    }
+}
 
 @get:StringRes
 val AnalysisIssue.messageRes: Int

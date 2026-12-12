@@ -202,6 +202,32 @@ fun analyzeSkin(patches: FacePatches): AnalysisOutcome {
     )
 }
 
+enum class CheckItem { LIGHT, ANGLE, DISTANCE }
+
+enum class CheckState { PASS, FAIL, UNKNOWN }
+
+/**
+ * 拍完照後顯示的三個檢查。分析是先檢查姿勢（歪斜、距離），再檢查光線，
+ * 所以前面不過關時，後面的項目沒檢查到，標成 UNKNOWN。
+ */
+fun checkStates(issue: AnalysisIssue?): Map<CheckItem, CheckState> {
+    val pass = CheckState.PASS
+    val unknown = CheckState.UNKNOWN
+    return when (issue) {
+        null -> mapOf(CheckItem.LIGHT to pass, CheckItem.ANGLE to pass, CheckItem.DISTANCE to pass)
+        AnalysisIssue.TOO_DARK, AnalysisIssue.TOO_BRIGHT, AnalysisIssue.UNEVEN_LIGHT -> mapOf(
+            CheckItem.LIGHT to CheckState.FAIL, CheckItem.ANGLE to pass, CheckItem.DISTANCE to pass,
+        )
+        AnalysisIssue.TILTED -> mapOf(
+            CheckItem.LIGHT to unknown, CheckItem.ANGLE to CheckState.FAIL, CheckItem.DISTANCE to unknown,
+        )
+        AnalysisIssue.FACE_TOO_FAR, AnalysisIssue.FACE_TOO_CLOSE -> mapOf(
+            CheckItem.LIGHT to unknown, CheckItem.ANGLE to pass, CheckItem.DISTANCE to CheckState.FAIL,
+        )
+        AnalysisIssue.NO_FACE, AnalysisIssue.FAILED -> CheckItem.entries.associateWith { unknown }
+    }
+}
+
 /** 連拍的幾張取各項中位數；有效的張數不夠就回報最常見的問題 */
 fun combineOutcomes(outcomes: List<AnalysisOutcome>): AnalysisOutcome {
     val valid = outcomes.mapNotNull { it.metrics }
@@ -264,6 +290,17 @@ data class RadarData(
 fun pickBaseline(records: List<SkinRecord>, baselineId: Long?): SkinRecord? {
     val analyzed = records.filter { it.metrics != null }
     return analyzed.firstOrNull { it.id == baselineId } ?: analyzed.minByOrNull { it.takenAt }
+}
+
+/** 雷達圖上變化最大的項目；沒有進步（或沒有退步）的一邊是 null */
+data class RadarHighlights(val best: Metric?, val weakest: Metric?)
+
+fun radarHighlights(radar: RadarData): RadarHighlights {
+    val best = Metric.entries.maxByOrNull { radar.values.getValue(it) }
+        ?.takeIf { radar.values.getValue(it) > 0.5 }
+    val weakest = Metric.entries.minByOrNull { radar.values.getValue(it) }
+        ?.takeIf { radar.values.getValue(it) < 0.5 }
+    return RadarHighlights(best, weakest)
 }
 
 fun buildRadar(records: List<SkinRecord>, baselineId: Long?): RadarData? {
