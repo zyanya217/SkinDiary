@@ -2,6 +2,7 @@ package app.skindiary.domain
 
 import java.time.LocalDate
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cbrt
 import kotlin.math.pow
 
@@ -16,6 +17,10 @@ const val OIL_LIGHTNESS_MARGIN = 12.0
 const val BLEMISH_REDNESS_MARGIN = 6.0
 const val MIN_BLOB_AREA = 4
 const val MAX_BLOB_FRACTION = 0.1
+const val MIN_VALID_SHOTS = 2
+const val MAX_TILT_DEGREES = 10.0
+const val MIN_EYE_DISTANCE_RATIO = 0.2
+const val MAX_EYE_DISTANCE_RATIO = 0.8
 
 enum class Metric {
     REDNESS,
@@ -47,6 +52,9 @@ enum class AnalysisIssue {
     TOO_DARK,
     TOO_BRIGHT,
     UNEVEN_LIGHT,
+    TILTED,
+    FACE_TOO_FAR,
+    FACE_TOO_CLOSE,
     FAILED,
 }
 
@@ -92,13 +100,23 @@ private fun Patch.toLab(): LabPatch {
     return LabPatch(width, l, a)
 }
 
-private fun countBlobs(patch: LabPatch, threshold: Double): Int {
+private fun median(values: DoubleArray): Double {
+    if (values.isEmpty()) return 0.0
+    val sorted = values.sortedArray()
+    val mid = sorted.size / 2
+    return if (sorted.size % 2 == 1) sorted[mid] else (sorted[mid - 1] + sorted[mid]) / 2.0
+}
+
+fun medianOf(values: List<Double>): Double = median(values.toDoubleArray())
+
+/** 紅斑佔區塊的面積比例（只算大小合理的紅斑） */
+private fun blobArea(patch: LabPatch, threshold: Double): Int {
     val n = patch.l.size
     val width = patch.width
     val maxArea = (n * MAX_BLOB_FRACTION).toInt()
     val seen = BooleanArray(n)
     val stack = IntArray(n)
-    var count = 0
+    var total = 0
     for (start in 0 until n) {
         if (seen[start] || patch.a[start] <= threshold) continue
         var top = 0
@@ -122,9 +140,9 @@ private fun countBlobs(patch: LabPatch, threshold: Double): Int {
                 }
             }
         }
-        if (area in MIN_BLOB_AREA..maxArea) count++
+        if (area in MIN_BLOB_AREA..maxArea) total += area
     }
-    return count
+    return total
 }
 
 /** 每個像素和周圍 8 格平均的差距，平均值 */
@@ -162,26 +180,63 @@ fun analyzeSkin(patches: FacePatches): AnalysisOutcome {
 
     val cheeks = listOf(left, right)
     val cheekL = cheeks.sumOf { it.l.sum() } / cheeks.sumOf { it.l.size }
-    val cheekA = cheeks.sumOf { it.a.sum() } / cheeks.sumOf { it.a.size }
+    val cheekA = median(cheeks.flatMap { it.a.asList() }.toDoubleArray())
 
     val oilyArea = listOf(forehead, nose)
     val shiny = oilyArea.sumOf { patch -> patch.l.count { it > cheekL + OIL_LIGHTNESS_MARGIN } }
     val oiliness = shiny.toDouble() / oilyArea.sumOf { it.l.size }
 
-    val blemishes = cheeks.sumOf { patch ->
-        countBlobs(patch, patch.a.average() + BLEMISH_REDNESS_MARGIN)
+    val blemishArea = cheeks.sumOf { patch ->
+        blobArea(patch, median(patch.a) + BLEMISH_REDNESS_MARGIN)
     }
 
     return AnalysisOutcome(
         metrics = SkinMetrics(
             redness = cheekA,
             oiliness = oiliness,
-            dullness = 100.0 - meanL,
-            blemishes = blemishes.toDouble(),
+            dullness = 100.0 - median(all.flatMap { it.l.asList() }.toDoubleArray()),
+            blemishes = blemishArea.toDouble() / cheeks.sumOf { it.l.size },
             roughness = cheeks.map(::roughnessOf).average(),
         ),
         issue = null,
     )
+}
+
+/** 連拍的幾張取各項中位數；有效的張數不夠就回報最常見的問題 */
+fun combineOutcomes(outcomes: List<AnalysisOutcome>): AnalysisOutcome {
+    val valid = outcomes.mapNotNull { it.metrics }
+    if (valid.size >= MIN_VALID_SHOTS) {
+        return AnalysisOutcome(
+            metrics = SkinMetrics(
+                redness = medianOf(valid.map { it.redness }),
+                oiliness = medianOf(valid.map { it.oiliness }),
+                dullness = medianOf(valid.map { it.dullness }),
+                blemishes = medianOf(valid.map { it.blemishes }),
+                roughness = medianOf(valid.map { it.roughness }),
+            ),
+            issue = null,
+        )
+    }
+    val issue = outcomes.mapNotNull { it.issue }
+        .groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+        ?: AnalysisIssue.FAILED
+    return AnalysisOutcome(null, issue)
+}
+
+/** 兩眼外眼角連線和水平的夾角（度），折到 -90..90 */
+fun eyeTiltDegrees(leftX: Double, leftY: Double, rightX: Double, rightY: Double): Double {
+    var deg = Math.toDegrees(atan2(rightY - leftY, rightX - leftX))
+    if (deg > 90) deg -= 180
+    if (deg < -90) deg += 180
+    return deg
+}
+
+/** 拍完之後檢查姿勢；[eyeDistanceRatio] = 兩眼外眼角距離 / 照片寬度 */
+fun checkPose(tiltDegrees: Double, eyeDistanceRatio: Double): AnalysisIssue? = when {
+    abs(tiltDegrees) > MAX_TILT_DEGREES -> AnalysisIssue.TILTED
+    eyeDistanceRatio < MIN_EYE_DISTANCE_RATIO -> AnalysisIssue.FACE_TOO_FAR
+    eyeDistanceRatio > MAX_EYE_DISTANCE_RATIO -> AnalysisIssue.FACE_TOO_CLOSE
+    else -> null
 }
 
 /** 這個差距算「完全進步／退步」 */
@@ -189,7 +244,7 @@ private fun scaleOf(metric: Metric): Double = when (metric) {
     Metric.REDNESS -> 8.0
     Metric.OILINESS -> 0.15
     Metric.DULLNESS -> 10.0
-    Metric.BLEMISHES -> 6.0
+    Metric.BLEMISHES -> 0.02
     Metric.ROUGHNESS -> 2.0
 }
 

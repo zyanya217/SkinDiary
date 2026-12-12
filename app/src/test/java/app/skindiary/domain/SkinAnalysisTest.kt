@@ -39,10 +39,10 @@ class SkinAnalysisTest {
     }
 
     @Test
-    fun countsRedSpotsOnCheeks() {
+    fun measuresRedSpotAreaOnCheeks() {
         val withSpot = patch { block(it, 40, 40, 4, spot) }
-        assertEquals(1.0, analyzeSkin(faces(left = withSpot)).metrics!!.blemishes, 0.0)
-        assertEquals(2.0, analyzeSkin(faces(left = withSpot, right = withSpot)).metrics!!.blemishes, 0.0)
+        assertEquals(16.0 / (2 * PATCH_SIZE * PATCH_SIZE), analyzeSkin(faces(left = withSpot)).metrics!!.blemishes, 1e-9)
+        assertEquals(32.0 / (2 * PATCH_SIZE * PATCH_SIZE), analyzeSkin(faces(left = withSpot, right = withSpot)).metrics!!.blemishes, 1e-9)
     }
 
     @Test
@@ -76,7 +76,7 @@ class SkinAnalysisTest {
         assertNull(result.metrics)
     }
 
-    private fun metrics(redness: Double = 10.0, blemishes: Double = 5.0) =
+    private fun metrics(redness: Double = 10.0, blemishes: Double = 0.05) =
         SkinMetrics(redness, 0.1, 30.0, blemishes, 2.0)
 
     private fun record(id: Long, day: Int, metrics: SkinMetrics?) = SkinRecord(
@@ -92,16 +92,16 @@ class SkinAnalysisTest {
         val base = metrics()
         assertEquals(0.5, radarValue(Metric.REDNESS, base, base), 0.0)
         assertEquals(1.0, radarValue(Metric.REDNESS, metrics(redness = 0.0), base), 0.0)
-        assertEquals(0.0, radarValue(Metric.BLEMISHES, metrics(blemishes = 50.0), base), 0.0)
+        assertEquals(0.0, radarValue(Metric.BLEMISHES, metrics(blemishes = 1.0), base), 0.0)
     }
 
     @Test
     fun radarUsesChosenOrEarliestBaseline() {
         val records = listOf(
-            record(3, 12, metrics(blemishes = 1.0)),
-            record(2, 8, metrics(blemishes = 3.0)),
+            record(3, 12, metrics(blemishes = 0.01)),
+            record(2, 8, metrics(blemishes = 0.03)),
             record(1, 1, null),
-            record(4, 5, metrics(blemishes = 9.0)),
+            record(4, 5, metrics(blemishes = 0.09)),
         )
         assertEquals(4L, pickBaseline(records, null)?.id)
         assertEquals(2L, pickBaseline(records, 2L)?.id)
@@ -115,5 +115,45 @@ class SkinAnalysisTest {
     fun radarNeedsTwoAnalyzedRecords() {
         assertNull(buildRadar(listOf(record(1, 1, metrics())), null))
         assertNull(buildRadar(listOf(record(1, 1, null), record(2, 2, null)), null))
+    }
+
+    @Test
+    fun medianIgnoresOutliers() {
+        assertEquals(2.0, medianOf(listOf(1.0, 2.0, 100.0)), 0.0)
+        assertEquals(2.5, medianOf(listOf(1.0, 2.0, 3.0, 4.0)), 0.0)
+    }
+
+    @Test
+    fun combineTakesMedianOfValidShots() {
+        val shots = listOf(
+            AnalysisOutcome(metrics(redness = 10.0), null),
+            AnalysisOutcome(metrics(redness = 12.0), null),
+            AnalysisOutcome(metrics(redness = 30.0), null),
+        )
+        assertEquals(12.0, combineOutcomes(shots).metrics!!.redness, 0.0)
+    }
+
+    @Test
+    fun combineNeedsTwoValidShots() {
+        val shots = listOf(
+            AnalysisOutcome(metrics(), null),
+            AnalysisOutcome(null, AnalysisIssue.TILTED),
+            AnalysisOutcome(null, AnalysisIssue.TILTED),
+        )
+        val result = combineOutcomes(shots)
+        assertNull(result.metrics)
+        assertEquals(AnalysisIssue.TILTED, result.issue)
+        assertEquals(AnalysisIssue.FAILED, combineOutcomes(emptyList()).issue)
+    }
+
+    @Test
+    fun poseCheckFlagsTiltAndDistance() {
+        assertEquals(0.0, eyeTiltDegrees(0.0, 0.0, 10.0, 0.0), 1e-9)
+        assertEquals(45.0, eyeTiltDegrees(0.0, 0.0, 10.0, 10.0), 1e-9)
+        assertEquals(0.0, eyeTiltDegrees(10.0, 0.0, 0.0, 0.0), 1e-9)
+        assertNull(checkPose(3.0, 0.4))
+        assertEquals(AnalysisIssue.TILTED, checkPose(-15.0, 0.4))
+        assertEquals(AnalysisIssue.FACE_TOO_FAR, checkPose(0.0, 0.1))
+        assertEquals(AnalysisIssue.FACE_TOO_CLOSE, checkPose(0.0, 0.9))
     }
 }

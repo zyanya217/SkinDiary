@@ -44,6 +44,11 @@ class SkinRecordRepository @Inject constructor(
         )
     }
 
+    /** 連拍多出來的照片，分析完就丟掉 */
+    suspend fun discard(files: List<File>) {
+        withContext(Dispatchers.IO) { files.forEach { it.delete() } }
+    }
+
     suspend fun delete(record: SkinRecord) {
         dao.delete(record.id)
         withContext(Dispatchers.IO) { photoStore.delete(record.photoFile) }

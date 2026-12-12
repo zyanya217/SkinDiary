@@ -14,7 +14,7 @@ class PhotoStore @Inject constructor(
 
     fun newPendingFile(): File {
         pendingDir.mkdirs()
-        return File(pendingDir, "${System.currentTimeMillis()}.jpg")
+        return File(pendingDir, "${System.currentTimeMillis()}-${System.nanoTime()}.jpg")
     }
 
     fun photo(name: String): File = File(photoDir, name)

@@ -3,12 +3,16 @@ package app.skindiary.data.record
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
+import android.util.Log
 import app.skindiary.domain.AnalysisIssue
 import app.skindiary.domain.AnalysisOutcome
 import app.skindiary.domain.FacePatches
 import app.skindiary.domain.PATCH_SIZE
 import app.skindiary.domain.Patch
 import app.skindiary.domain.analyzeSkin
+import app.skindiary.domain.checkPose
+import app.skindiary.domain.combineOutcomes
+import app.skindiary.domain.eyeTiltDegrees
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.components.containers.NormalizedLandmark
 import com.google.mediapipe.tasks.core.BaseOptions
@@ -18,6 +22,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.hypot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -25,34 +30,60 @@ import kotlinx.coroutines.withContext
 class SkinAnalyzer @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-    suspend fun analyze(file: File): AnalysisOutcome = withContext(Dispatchers.Default) {
+    /** 連拍的每張各自分析，再取中位數合併成一筆 */
+    suspend fun analyze(files: List<File>): AnalysisOutcome = withContext(Dispatchers.Default) {
         try {
-            run(file)
+            val landmarker = createLandmarker()
+            try {
+                combineOutcomes(files.map { run(landmarker, it) })
+            } finally {
+                landmarker.close()
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            Log.w(TAG, "分析失敗", e)
             AnalysisOutcome(null, AnalysisIssue.FAILED)
         }
     }
 
-    private fun run(file: File): AnalysisOutcome {
-        // ImageDecoder 會套用 EXIF 的旋轉和鏡像；軟體解碼才讀得到像素
-        val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            decoder.setTargetSampleSize((info.size.width / MAX_WIDTH).coerceAtLeast(1))
-        }
+    private fun createLandmarker(): FaceLandmarker {
         val options = FaceLandmarker.FaceLandmarkerOptions.builder()
             .setBaseOptions(BaseOptions.builder().setModelAssetPath(MODEL_ASSET).build())
             .setRunningMode(RunningMode.IMAGE)
             .setNumFaces(1)
             .build()
-        val landmarker = FaceLandmarker.createFromOptions(context, options)
-        val faces = try {
-            landmarker.detect(BitmapImageBuilder(bitmap).build()).faceLandmarks()
-        } finally {
-            landmarker.close()
+        return FaceLandmarker.createFromOptions(context, options)
+    }
+
+    private fun run(landmarker: FaceLandmarker, file: File): AnalysisOutcome {
+        // ImageDecoder 會套用 EXIF 的旋轉和鏡像；軟體解碼才讀得到像素
+        val decoded = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            decoder.setTargetSampleSize((info.size.width / MAX_WIDTH).coerceAtLeast(1))
         }
-        val face = faces.firstOrNull() ?: return AnalysisOutcome(null, AnalysisIssue.NO_FACE)
+        val face = landmarker.detect(BitmapImageBuilder(decoded).build()).faceLandmarks().firstOrNull()
+            ?: return AnalysisOutcome(null, AnalysisIssue.NO_FACE)
+
+        // 兩眼外眼角：量歪斜和距離
+        val eyeA = face[EYE_OUTER_A]
+        val eyeB = face[EYE_OUTER_B]
+        val dx = (eyeB.x() - eyeA.x()) * decoded.width.toDouble()
+        val dy = (eyeB.y() - eyeA.y()) * decoded.height.toDouble()
+        val eyeDistance = hypot(dx, dy)
+        val tilt = eyeTiltDegrees(0.0, 0.0, dx, dy)
+        val ratio = eyeDistance / decoded.width
+        Log.d(TAG, "${file.name} 歪斜 $tilt 度，眼距比例 $ratio")
+        checkPose(tilt, ratio)?.let { return AnalysisOutcome(null, it) }
+
+        // 縮放到兩眼距離固定，不同拍攝距離的照片才能比
+        val scale = EYE_DISTANCE_PX / eyeDistance
+        val bitmap = Bitmap.createScaledBitmap(
+            decoded,
+            (decoded.width * scale).toInt().coerceAtLeast(1),
+            (decoded.height * scale).toInt().coerceAtLeast(1),
+            true,
+        )
 
         val patches = buildPatches(
             forehead = patch(bitmap, face, FOREHEAD),
@@ -98,6 +129,12 @@ class SkinAnalyzer @Inject constructor(
         const val MAX_WIDTH = 1080
         const val SHRINK = 0.15
         const val MIN_SIDE = 8
+        const val TAG = "SkinAnalyzer"
+        const val EYE_DISTANCE_PX = 300.0
+
+        // 兩眼外眼角
+        const val EYE_OUTER_A = 33
+        const val EYE_OUTER_B = 263
 
         // 臉部網格關鍵點編號（左右臉成對：123↔352、50↔280、205↔425、187↔411、207↔427）
         val FOREHEAD = intArrayOf(67, 109, 10, 338, 297, 107, 336, 9)

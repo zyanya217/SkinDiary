@@ -116,5 +116,8 @@ val AnalysisIssue.messageRes: Int
         AnalysisIssue.TOO_DARK -> R.string.issue_too_dark
         AnalysisIssue.TOO_BRIGHT -> R.string.issue_too_bright
         AnalysisIssue.UNEVEN_LIGHT -> R.string.issue_uneven_light
+        AnalysisIssue.TILTED -> R.string.issue_tilted
+        AnalysisIssue.FACE_TOO_FAR -> R.string.issue_too_far
+        AnalysisIssue.FACE_TOO_CLOSE -> R.string.issue_too_close
         AnalysisIssue.FAILED -> R.string.issue_failed
     }

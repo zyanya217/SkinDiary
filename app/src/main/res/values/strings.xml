@@ -135,8 +135,9 @@
     <string name="camera_permission_message">拍照需要相機權限。照片只存在這支手機的 app 裡。</string>
     <string name="camera_permission_allow">允許使用相機</string>
     <string name="camera_permission_settings">沒有跳出詢問？到系統設定開啟</string>
-    <string name="camera_tip">素顏、同一個位置和光線，對比才準。</string>
+    <string name="camera_tip">素顏、同一個位置和光線。臉對準圓圈，雙眼放進眼睛圈、嘴巴放進嘴巴圈，拍照時保持不動（會連拍 3 張）。</string>
     <string name="camera_capture">拍照</string>
+    <string name="camera_capturing">連拍中，請保持不動…</string>
     <string name="camera_retake">重拍</string>
     <string name="camera_failed">沒有拍成功，再試一次。</string>
     <string name="photo_description">膚況照片</string>
@@ -179,10 +180,14 @@
     <string name="metric_dullness">暗沉</string>
     <string name="metric_blemishes">瑕疵</string>
     <string name="metric_roughness">粗糙</string>
+    <string name="record_metrics">泛紅 %1$.1f・出油 %2$.1f%%・暗沉 %3$.1f・瑕疵 %4$.2f%%・粗糙 %5$.2f</string>
     <string name="issue_no_face">沒有偵測到完整的臉，這次不計分。</string>
     <string name="issue_too_dark">光線太暗，這次不計分。</string>
     <string name="issue_too_bright">光線太亮，這次不計分。</string>
     <string name="issue_uneven_light">左右臉光線差太多，這次不計分。</string>
+    <string name="issue_tilted">臉歪了，請把頭擺正，這次不計分。</string>
+    <string name="issue_too_far">臉離鏡頭太遠，這次不計分。</string>
+    <string name="issue_too_close">臉離鏡頭太近，這次不計分。</string>
     <string name="issue_failed">分析失敗，這次不計分。</string>
 
     <!-- 到期提醒 -->

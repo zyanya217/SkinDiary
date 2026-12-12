@@ -1,6 +1,7 @@
 package app.skindiary.feature.diary
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -169,11 +170,31 @@ private fun CapturePanel(state: CameraState, viewModel: CameraViewModel) {
         // 臉部對位框
         Canvas(Modifier.fillMaxSize()) {
             val oval = Size(size.width * 0.68f, size.height * 0.72f)
+            val guideColor = Color.White.copy(alpha = 0.8f)
+            val stroke = Stroke(width = 2.dp.toPx())
             drawOval(
-                color = Color.White.copy(alpha = 0.8f),
+                color = guideColor,
                 topLeft = Offset((size.width - oval.width) / 2, (size.height - oval.height) / 2),
                 size = oval,
-                style = Stroke(width = 2.dp.toPx()),
+                style = stroke,
+            )
+            // 眼睛圈：左右各一個
+            val eyeRadius = size.width * EYE_RADIUS
+            for (side in listOf(-1f, 1f)) {
+                drawCircle(
+                    color = guideColor,
+                    radius = eyeRadius,
+                    center = Offset(size.width * (0.5f + side * EYE_OFFSET), size.height * EYE_Y),
+                    style = stroke,
+                )
+            }
+            // 嘴巴圈
+            val mouth = Size(size.width * MOUTH_WIDTH, size.height * MOUTH_HEIGHT)
+            drawOval(
+                color = guideColor,
+                topLeft = Offset((size.width - mouth.width) / 2, size.height * MOUTH_Y - mouth.height / 2),
+                size = mouth,
+                style = stroke,
             )
         }
     }
@@ -188,31 +209,61 @@ private fun CapturePanel(state: CameraState, viewModel: CameraViewModel) {
         enabled = !state.isCapturing,
         modifier = Modifier.fillMaxWidth(),
         onClick = {
-            val file = viewModel.startCapture()
-            val options = ImageCapture.OutputFileOptions.Builder(file)
-                // 前鏡頭存成和預覽一樣的鏡像
-                .setMetadata(ImageCapture.Metadata().apply { isReversedHorizontal = true })
-                .build()
-            val callback = object : ImageCapture.OnImageSavedCallback {
-                override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-                    viewModel.onCaptured(file)
-                }
-
-                override fun onError(exception: ImageCaptureException) {
-                    viewModel.onCaptureFailed()
-                }
-            }
-            try {
-                cameraController.takePicture(options, ContextCompat.getMainExecutor(context), callback)
-            } catch (e: IllegalStateException) {
-                // 相機還沒準備好
-                viewModel.onCaptureFailed()
-            }
+            viewModel.beginCapture()
+            takeBurst(cameraController, context, viewModel, emptyList())
         },
     ) {
-        Text(stringResource(R.string.camera_capture))
+        Text(
+            stringResource(
+                if (state.isCapturing) R.string.camera_capturing else R.string.camera_capture,
+            ),
+        )
     }
 }
+
+/** 連拍 [BURST_SIZE] 張，一張拍完才拍下一張；任何一張失敗就整組丟掉 */
+private fun takeBurst(
+    cameraController: LifecycleCameraController,
+    context: Context,
+    viewModel: CameraViewModel,
+    taken: List<File>,
+) {
+    val file = viewModel.newShotFile()
+    val options = ImageCapture.OutputFileOptions.Builder(file)
+        // 前鏡頭存成和預覽一樣的鏡像
+        .setMetadata(ImageCapture.Metadata().apply { isReversedHorizontal = true })
+        .build()
+    val callback = object : ImageCapture.OnImageSavedCallback {
+        override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
+            val all = taken + file
+            if (all.size >= BURST_SIZE) {
+                viewModel.onBurstCaptured(all)
+            } else {
+                takeBurst(cameraController, context, viewModel, all)
+            }
+        }
+
+        override fun onError(exception: ImageCaptureException) {
+            viewModel.onCaptureFailed(taken + file)
+        }
+    }
+    try {
+        cameraController.takePicture(options, ContextCompat.getMainExecutor(context), callback)
+    } catch (e: IllegalStateException) {
+        // 相機還沒準備好
+        viewModel.onCaptureFailed(taken + file)
+    }
+}
+
+private const val BURST_SIZE = 3
+
+// 對位圈的位置（占預覽寬／高的比例），是估計值，要實機看過再調
+private const val EYE_RADIUS = 0.055f
+private const val EYE_OFFSET = 0.16f
+private const val EYE_Y = 0.44f
+private const val MOUTH_WIDTH = 0.22f
+private const val MOUTH_HEIGHT = 0.06f
+private const val MOUTH_Y = 0.68f
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

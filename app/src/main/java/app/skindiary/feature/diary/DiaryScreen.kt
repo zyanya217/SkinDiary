@@ -212,6 +212,20 @@ private fun RecordText(record: SkinRecord) {
     if (record.note.isNotEmpty()) {
         Text(record.note, style = MaterialTheme.typography.bodySmall)
     }
+    record.metrics?.let {
+        Text(
+            stringResource(
+                R.string.record_metrics,
+                it.redness,
+                it.oiliness * 100,
+                it.dullness,
+                it.blemishes * 100,
+                it.roughness,
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     record.analysisIssue?.let {
         Text(
             stringResource(it.messageRes),
