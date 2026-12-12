@@ -4,7 +4,9 @@ import androidx.annotation.StringRes
 import app.skindiary.R
 import app.skindiary.domain.Category
 import app.skindiary.domain.Goal
+import app.skindiary.domain.AnalysisIssue
 import app.skindiary.domain.Ingredient
+import app.skindiary.domain.Metric
 import app.skindiary.domain.RoutineNote
 import app.skindiary.domain.RoutineReason
 import app.skindiary.domain.SkinFeeling
@@ -95,4 +97,24 @@ val Symptom.labelRes: Int
         Symptom.DRY -> R.string.symptom_dry
         Symptom.OILY -> R.string.symptom_oily
         Symptom.STINGING -> R.string.symptom_stinging
+    }
+
+@get:StringRes
+val Metric.labelRes: Int
+    get() = when (this) {
+        Metric.REDNESS -> R.string.metric_redness
+        Metric.OILINESS -> R.string.metric_oiliness
+        Metric.DULLNESS -> R.string.metric_dullness
+        Metric.BLEMISHES -> R.string.metric_blemishes
+        Metric.ROUGHNESS -> R.string.metric_roughness
+    }
+
+@get:StringRes
+val AnalysisIssue.messageRes: Int
+    get() = when (this) {
+        AnalysisIssue.NO_FACE -> R.string.issue_no_face
+        AnalysisIssue.TOO_DARK -> R.string.issue_too_dark
+        AnalysisIssue.TOO_BRIGHT -> R.string.issue_too_bright
+        AnalysisIssue.UNEVEN_LIGHT -> R.string.issue_uneven_light
+        AnalysisIssue.FAILED -> R.string.issue_failed
     }

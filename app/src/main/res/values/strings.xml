@@ -165,4 +165,23 @@
     <string name="symptom_dry">乾燥</string>
     <string name="symptom_oily">出油</string>
     <string name="symptom_stinging">刺痛</string>
+
+    <!-- 照片分析 -->
+    <string name="record_analyzing">分析中…</string>
+    <string name="radar_title">跟基準比</string>
+    <string name="radar_empty">累積兩筆有分數的紀錄後，這裡會顯示變化。</string>
+    <string name="radar_dates">基準：%1$s　最新：%2$s</string>
+    <string name="radar_hint">越往外越好，虛線是基準。這是用照片粗略估計的，光線不同會有誤差，只能看變化，不是診斷。</string>
+    <string name="baseline_tag">基準</string>
+    <string name="baseline_set">設為基準</string>
+    <string name="metric_redness">泛紅</string>
+    <string name="metric_oiliness">出油</string>
+    <string name="metric_dullness">暗沉</string>
+    <string name="metric_blemishes">瑕疵</string>
+    <string name="metric_roughness">粗糙</string>
+    <string name="issue_no_face">沒有偵測到完整的臉，這次不計分。</string>
+    <string name="issue_too_dark">光線太暗，這次不計分。</string>
+    <string name="issue_too_bright">光線太亮，這次不計分。</string>
+    <string name="issue_uneven_light">左右臉光線差太多，這次不計分。</string>
+    <string name="issue_failed">分析失敗，這次不計分。</string>
 </resources>

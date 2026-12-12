@@ -1,5 +1,6 @@
 package app.skindiary.data.record
 
+import app.skindiary.domain.AnalysisOutcome
 import app.skindiary.domain.SkinFeeling
 import app.skindiary.domain.SkinRecord
 import app.skindiary.domain.Symptom
@@ -22,7 +23,13 @@ class SkinRecordRepository @Inject constructor(
 
     fun newPendingFile(): File = photoStore.newPendingFile()
 
-    suspend fun add(pending: File, feeling: SkinFeeling, symptoms: Set<Symptom>, note: String) {
+    suspend fun add(
+        pending: File,
+        feeling: SkinFeeling,
+        symptoms: Set<Symptom>,
+        note: String,
+        analysis: AnalysisOutcome,
+    ) {
         val name = withContext(Dispatchers.IO) { photoStore.keep(pending) }
         dao.insert(
             SkinRecord(
@@ -31,6 +38,8 @@ class SkinRecordRepository @Inject constructor(
                 feeling = feeling,
                 symptoms = symptoms,
                 note = note.trim(),
+                metrics = analysis.metrics,
+                analysisIssue = analysis.issue,
             ).toEntity(),
         )
     }

@@ -11,7 +11,7 @@ import app.skindiary.data.routine.UsageLogEntity
 
 @Database(
     entities = [ProductEntity::class, UsageLogEntity::class, SkinRecordEntity::class],
-    version = 3,
+    version = 4,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun productDao(): ProductDao

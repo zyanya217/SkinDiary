@@ -10,7 +10,8 @@
 - [x] 推薦規則和「今天」的晚間保養清單，可打勾記錄
 - [x] 拍照紀錄和前後對比
 - [ ] 到期提醒
-- [ ] 第二版：MediaPipe 膚況指標、雷達圖、條碼掃描
+- [x] 照片分析：MediaPipe 找臉部區域，算 5 項指標，雷達圖顯示和基準的變化
+- [ ] 第二版：條碼掃描
 
 ## 環境
 - AGP 9.4.0、Gradle 9.8.2、Kotlin 2.4.20
@@ -18,7 +19,7 @@
 - minSdk 31
 
 ## 技術
-Compose、Navigation Compose、ViewModel + StateFlow、Hilt、Room、DataStore、CameraX
+Compose、Navigation Compose、ViewModel + StateFlow、Hilt、Room、DataStore、CameraX、MediaPipe Face Landmarker
 
 ## 結構
 ```
@@ -56,8 +57,20 @@ app/src/main/java/app/skindiary/
 
 本 app 只提供一般保養提醒，不做診斷或治療建議。
 
+## 照片分析
+程式在 `domain/SkinAnalysis.kt`（算法）和 `data/record/SkinAnalyzer.kt`（臉部定位）。
+
+- 在手機上執行，照片不會離開手機
+- 臉部模型 `face_landmarker.task` 不進 Git，第一次建置時自動下載到 `app/src/main/assets/`（需要網路）
+- 切出額頭、鼻子、兩頰四塊，分別算：泛紅（臉頰 a*）、出油（額頭和鼻子的高光比例）、暗沉（整體亮度）、瑕疵（臉頰局部偏紅斑塊數）、粗糙（臉頰細節變化量）
+- 光線太暗、太亮、左右臉光線差太多、找不到臉時，該筆不計分
+- 雷達圖只顯示和「基準」相比的變化（預設最早一筆有分數的，可在紀錄頁改），不是絕對分數
+- 各項門檻是第一版的估計值，要用實際照片校正
+- 同一個位置和光線拍，結果才有參考價值；這不是診斷
+
 ## 隱私
 - 資料存在手機，沒有後端
+- 照片分析在手機上完成，不上傳
 - 照片存在 app 私有資料夾（`filesDir/photos/`），不進相簿，也排除在雲端備份和換機轉移之外
 - 解除安裝或換手機後照片不會保留
 - 問卷、產品和膚況紀錄的文字會跟著 Android 自動備份；還原後紀錄會顯示「找不到照片」

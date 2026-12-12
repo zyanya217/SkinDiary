@@ -32,11 +32,15 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.skindiary.R
+import app.skindiary.domain.Metric
+import app.skindiary.domain.RadarData
 import app.skindiary.domain.SkinRecord
 import app.skindiary.feature.shelf.toDisplayText
 import app.skindiary.ui.components.PhotoImage
+import app.skindiary.ui.components.RadarChart
 import app.skindiary.ui.components.ScreenScaffold
 import app.skindiary.ui.labelRes
+import app.skindiary.ui.messageRes
 
 @Composable
 fun DiaryScreen(viewModel: DiaryViewModel = hiltViewModel()) {
@@ -71,6 +75,10 @@ fun DiaryScreen(viewModel: DiaryViewModel = hiltViewModel()) {
             }
         }
         if (current == null) return@LazyColumn
+
+        if (current.records.isNotEmpty()) {
+            item { RadarSection(current.radar) }
+        }
 
         if (current.records.isEmpty()) {
             item { Text(stringResource(R.string.diary_empty)) }
@@ -117,8 +125,19 @@ fun DiaryScreen(viewModel: DiaryViewModel = hiltViewModel()) {
                     )
                     Column(Modifier.weight(1f)) {
                         RecordText(record)
+                        if (record.id == current.baselineId) {
+                            Text(
+                                stringResource(R.string.baseline_tag),
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                         if (selected) Text(stringResource(R.string.compare_selected))
                         if (!current.isSelecting) {
+                            if (record.metrics != null && record.id != current.baselineId) {
+                                TextButton(onClick = { viewModel.setBaseline(record) }) {
+                                    Text(stringResource(R.string.baseline_set))
+                                }
+                            }
                             TextButton(onClick = { deleting = record }) {
                                 Text(stringResource(R.string.delete))
                             }
@@ -192,5 +211,40 @@ private fun RecordText(record: SkinRecord) {
     }
     if (record.note.isNotEmpty()) {
         Text(record.note, style = MaterialTheme.typography.bodySmall)
+    }
+    record.analysisIssue?.let {
+        Text(
+            stringResource(it.messageRes),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun RadarSection(radar: RadarData?) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.radar_title), style = MaterialTheme.typography.titleMedium)
+        if (radar == null) {
+            Text(stringResource(R.string.radar_empty), style = MaterialTheme.typography.bodySmall)
+            return
+        }
+        Text(
+            stringResource(
+                R.string.radar_dates,
+                radar.baselineDate.toDisplayText(),
+                radar.latestDate.toDisplayText(),
+            ),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        RadarChart(
+            labels = Metric.entries.map { stringResource(it.labelRes) },
+            values = Metric.entries.map { radar.values.getValue(it).toFloat() },
+        )
+        Text(
+            stringResource(R.string.radar_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

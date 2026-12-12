@@ -25,6 +25,9 @@ data class SkinRecord(
     val feeling: SkinFeeling,
     val symptoms: Set<Symptom> = emptySet(),
     val note: String = "",
+    /** null 代表沒有分數（舊紀錄、或這次沒分析成功） */
+    val metrics: SkinMetrics? = null,
+    val analysisIssue: AnalysisIssue? = null,
 )
 
 /** 回報刺痛，而且目前不在暫停期，才需要詢問 */

@@ -260,7 +260,11 @@ private fun RecordForm(photo: File, state: CameraState, viewModel: CameraViewMod
         enabled = state.feeling != null && !state.isSaving,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        val action = if (state.feeling == null) R.string.record_pick_feeling else R.string.save
+        val action = when {
+            state.isSaving -> R.string.record_analyzing
+            state.feeling == null -> R.string.record_pick_feeling
+            else -> R.string.save
+        }
         Text(stringResource(action))
     }
     TextButton(onClick = viewModel::retake, enabled = !state.isSaving) {

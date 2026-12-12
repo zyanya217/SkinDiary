@@ -3,6 +3,7 @@ package app.skindiary.feature.diary
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.skindiary.data.profile.ProfileRepository
+import app.skindiary.data.record.SkinAnalyzer
 import app.skindiary.data.record.SkinRecordRepository
 import app.skindiary.domain.SkinFeeling
 import app.skindiary.domain.Symptom
@@ -35,6 +36,7 @@ data class CameraState(
 class CameraViewModel @Inject constructor(
     private val records: SkinRecordRepository,
     private val profiles: ProfileRepository,
+    private val analyzer: SkinAnalyzer,
 ) : ViewModel() {
     private val _state = MutableStateFlow(CameraState())
     val state: StateFlow<CameraState> = _state.asStateFlow()
@@ -63,7 +65,8 @@ class CameraViewModel @Inject constructor(
         if (form.isSaving) return
         _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            records.add(photo, feeling, form.symptoms, form.note)
+            val analysis = analyzer.analyze(photo)
+            records.add(photo, feeling, form.symptoms, form.note, analysis)
             val ask = shouldAskPause(form.symptoms, profiles.profile.first(), LocalDate.now())
             _state.update { it.copy(askPause = ask, isFinished = !ask) }
         }

@@ -1,3 +1,5 @@
+import java.net.URI
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -57,5 +59,28 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
 
+    implementation(libs.mediapipe.tasks.vision)
+
     testImplementation(libs.junit)
+}
+
+// 臉部關鍵點模型（約數 MB）不放進 Git，建置時自動下載到 assets
+val downloadFaceModel by tasks.registering {
+    val target = layout.projectDirectory.file("src/main/assets/face_landmarker.task").asFile
+    outputs.file(target)
+    onlyIf { !target.exists() }
+    doLast {
+        target.parentFile.mkdirs()
+        val temp = File(target.path + ".part")
+        val url = URI(
+            "https://storage.googleapis.com/mediapipe-models/face_landmarker/" +
+                    "face_landmarker/float16/1/face_landmarker.task",
+        ).toURL()
+        url.openStream().use { input -> temp.outputStream().use { input.copyTo(it) } }
+        check(temp.renameTo(target)) { "無法儲存模型檔" }
+    }
+}
+
+tasks.matching { it.name.matches(Regex("merge.*Assets")) }.configureEach {
+    dependsOn(downloadFaceModel)
 }

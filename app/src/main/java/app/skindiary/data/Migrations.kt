@@ -30,3 +30,13 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         )
     }
 }
+
+/** 版本 4：膚況紀錄加上照片分析的分數，舊紀錄維持沒有分數 */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        listOf("redness", "oiliness", "dullness", "blemishes", "roughness").forEach {
+            db.execSQL("ALTER TABLE `skin_record` ADD COLUMN `$it` REAL")
+        }
+        db.execSQL("ALTER TABLE `skin_record` ADD COLUMN `analysisIssue` TEXT")
+    }
+}
