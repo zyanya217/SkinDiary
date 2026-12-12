@@ -184,4 +184,12 @@
     <string name="issue_too_bright">光線太亮，這次不計分。</string>
     <string name="issue_uneven_light">左右臉光線差太多，這次不計分。</string>
     <string name="issue_failed">分析失敗，這次不計分。</string>
+
+    <!-- 到期提醒 -->
+    <string name="reminder_channel_name">到期提醒</string>
+    <string name="reminder_soon_title">%1$d 瓶保養品快到期了</string>
+    <string name="reminder_expired_title">%1$d 瓶保養品已到期</string>
+    <string name="notif_permission_message">開啟通知，保養品快到期和到期時才會提醒你。</string>
+    <string name="notif_permission_allow">開啟通知</string>
+    <string name="notif_permission_settings">沒有跳出詢問？到系統設定開啟</string>
 </resources>

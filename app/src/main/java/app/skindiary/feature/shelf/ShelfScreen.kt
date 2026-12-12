@@ -48,6 +48,7 @@ fun ShelfScreen(
             Text(stringResource(R.string.shelf_add))
         }
         val list = products ?: return@ScreenScaffold
+        if (list.any { it.expiryDate != null }) NotificationPermissionCard()
         if (list.isEmpty()) {
             Text(stringResource(R.string.shelf_empty))
         }

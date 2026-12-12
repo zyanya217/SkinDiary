@@ -61,6 +61,8 @@ dependencies {
 
     implementation(libs.mediapipe.tasks.vision)
 
+    implementation(libs.work.runtime)
+
     testImplementation(libs.junit)
 }
 

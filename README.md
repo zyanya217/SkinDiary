@@ -9,7 +9,7 @@
 - [x] 畫面文字集中在 `res/values/strings.xml`
 - [x] 推薦規則和「今天」的晚間保養清單，可打勾記錄
 - [x] 拍照紀錄和前後對比
-- [ ] 到期提醒
+- [x] 到期提醒：每天早上 9 點檢查，快到期和到期各通知一次
 - [x] 照片分析：MediaPipe 找臉部區域，算 5 項指標，雷達圖顯示和基準的變化
 - [ ] 第二版：條碼掃描
 
@@ -19,7 +19,7 @@
 - minSdk 31
 
 ## 技術
-Compose、Navigation Compose、ViewModel + StateFlow、Hilt、Room、DataStore、CameraX、MediaPipe Face Landmarker
+Compose、Navigation Compose、ViewModel + StateFlow、Hilt、Room、DataStore、CameraX、MediaPipe Face Landmarker、WorkManager
 
 ## 結構
 ```
@@ -56,6 +56,15 @@ app/src/main/java/app/skindiary/
 - 只判斷勾選的成分，「其他成分」的文字不會判斷
 
 本 app 只提供一般保養提醒，不做診斷或治療建議。
+
+## 到期提醒
+程式在 `domain/ExpiryReminder.kt`（規則）和 `notification/ExpiryReminderWorker.kt`（排程和通知）。
+
+- 每天早上 9 點檢查一次；時間不保證精準，系統可能延後
+- 到期前 30 天內通知一次、到期當天（或剛過期、7 天內）通知一次，同一瓶同一種提醒只通知一次
+- 修改產品的期限會重新提醒
+- 通知被關閉時不算已通知，之後開啟會補上
+- Android 13 以上要在保養櫃畫面允許通知
 
 ## 照片分析
 程式在 `domain/SkinAnalysis.kt`（算法）和 `data/record/SkinAnalyzer.kt`（臉部定位）。
