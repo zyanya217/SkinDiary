@@ -3,6 +3,8 @@ package app.skindiary.feature.shelf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.skindiary.data.product.BarcodeLookupClient
+import app.skindiary.data.product.LookupResult
 import app.skindiary.data.product.ProductRepository
 import app.skindiary.domain.Category
 import app.skindiary.domain.Ingredient
@@ -17,6 +19,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+enum class LookupStatus { IDLE, LOADING, FILLED, NOT_FOUND, ERROR, SCAN_FAILED }
+
 data class ProductFormState(
     val name: String = "",
     val category: Category = Category.SERUM,
@@ -25,6 +29,7 @@ data class ProductFormState(
     val salicylicPercent: String = "",
     val expiryDate: LocalDate? = null,
     val openedDate: LocalDate? = null,
+    val lookup: LookupStatus = LookupStatus.IDLE,
     val isLoading: Boolean = false,
     val isFinished: Boolean = false,
 ) {
@@ -42,6 +47,7 @@ data class ProductFormState(
 class ProductFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: ProductRepository,
+    private val barcodeLookup: BarcodeLookupClient,
 ) : ViewModel() {
     private val productId: Long = savedStateHandle[Routes.ARG_PRODUCT_ID] ?: 0L
     val isEditing: Boolean = productId != 0L
@@ -59,6 +65,34 @@ class ProductFormViewModel @Inject constructor(
             }
         }
     }
+
+    /** 掃到條碼：查到就填入名稱、類別、成分，日期不動；查不到就維持手動輸入 */
+    fun onBarcodeScanned(barcode: String?) {
+        if (barcode.isNullOrBlank()) {
+            _state.update { it.copy(lookup = LookupStatus.SCAN_FAILED) }
+            return
+        }
+        _state.update { it.copy(lookup = LookupStatus.LOADING) }
+        viewModelScope.launch {
+            when (val result = barcodeLookup.lookup(barcode)) {
+                is LookupResult.Found -> _state.update {
+                    val guess = result.guess
+                    it.copy(
+                        name = guess.name,
+                        category = guess.category ?: it.category,
+                        ingredients = guess.ingredients,
+                        otherIngredients = guess.otherIngredients,
+                        salicylicPercent = "",
+                        lookup = LookupStatus.FILLED,
+                    )
+                }
+                LookupResult.NotFound -> _state.update { it.copy(lookup = LookupStatus.NOT_FOUND) }
+                LookupResult.NetworkError -> _state.update { it.copy(lookup = LookupStatus.ERROR) }
+            }
+        }
+    }
+
+    fun onScanFailed() = _state.update { it.copy(lookup = LookupStatus.SCAN_FAILED) }
 
     fun update(change: (ProductFormState) -> ProductFormState) = _state.update(change)
 

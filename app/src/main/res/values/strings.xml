@@ -181,6 +181,13 @@
     <string name="metric_blemishes">瑕疵</string>
     <string name="metric_roughness">粗糙</string>
     <string name="record_metrics">泛紅 %1$.1f・出油 %2$.1f%%・暗沉 %3$.1f・瑕疵 %4$.2f%%・粗糙 %5$.2f</string>
+    <string name="scan_barcode">掃描條碼</string>
+    <string name="scan_or_manual">或自己輸入</string>
+    <string name="lookup_loading">查詢中…</string>
+    <string name="lookup_filled">已帶入資料，請確認類別和成分，再填保存期限。水楊酸濃度要自己填。</string>
+    <string name="lookup_not_found">資料庫沒有這個產品，請手動輸入。</string>
+    <string name="lookup_error">查詢失敗，請確認網路後再試，或手動輸入。</string>
+    <string name="scan_failed">無法開啟掃描，請手動輸入。</string>
     <string name="issue_no_face">沒有偵測到完整的臉，這次不計分。</string>
     <string name="issue_too_dark">光線太暗，這次不計分。</string>
     <string name="issue_too_bright">光線太亮，這次不計分。</string>

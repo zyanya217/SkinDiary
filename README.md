@@ -66,6 +66,15 @@ app/src/main/java/app/skindiary/
 - 通知被關閉時不算已通知，之後開啟會補上
 - Android 13 以上要在保養櫃畫面允許通知
 
+## 條碼掃描
+程式在 `data/product/BarcodeLookupClient.kt`（查詢）和 `domain/ProductLookup.kt`（成分、類別比對）。
+
+- 新增保養品時按「掃描條碼」，用 Google Play services 的掃描器（不需要相機權限）
+- 掃到後向 Open Beauty Facts 查詢，只有這一步會連網
+- 查到就填入名稱、類別、成分；成分用關鍵字比對，結果要自己確認
+- 水楊酸濃度、保存期限、開封日期查不到，要自己填
+- 資料庫沒收錄時維持手動輸入
+
 ## 照片分析
 程式在 `domain/SkinAnalysis.kt`（算法）和 `data/record/SkinAnalyzer.kt`（臉部定位）。
 
