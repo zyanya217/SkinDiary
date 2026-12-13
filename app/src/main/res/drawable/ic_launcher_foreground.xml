@@ -1,6 +1,36 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFBF7F4"
-        android:pathData="M54,32C62,43 70,52 70,61a16,16 0,0 1,-32 0C38,52 46,43 54,32z" />
+    <!-- 內容縮到 92%，圓形遮罩也不會裁到 -->
+    <group
+        android:pivotX="54" android:pivotY="54"
+        android:scaleX="0.92" android:scaleY="0.92">
+        <!-- 臉 -->
+        <path android:pathData="M27,57a27,32 0 1,0 54,0a27,32 0 1,0 -54,0z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="0" android:startY="25"
+                    android:endX="0" android:endY="89">
+                    <item android:offset="0" android:color="#FFF9E1D4" />
+                    <item android:offset="1" android:color="#FFF2CDBD" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- 臉頰紅暈 -->
+        <path android:fillColor="#E7909C" android:fillAlpha="0.45"
+            android:pathData="M34.5,64a5.5,5.5 0 1,0 11,0a5.5,5.5 0 1,0 -11,0z" />
+        <path android:fillColor="#E7909C" android:fillAlpha="0.45"
+            android:pathData="M62.5,64a5.5,5.5 0 1,0 11,0a5.5,5.5 0 1,0 -11,0z" />
+        <!-- 閉著的眼睛 -->
+        <path android:strokeColor="#FF4A3F3F" android:strokeWidth="2.6" android:strokeLineCap="round"
+            android:pathData="M41,54q5,5 10,0M57,54q5,5 10,0" />
+        <!-- 微笑 -->
+        <path android:strokeColor="#FF9A5361" android:strokeWidth="2.6" android:strokeLineCap="round"
+            android:pathData="M47,68q7,6 14,0" />
+        <!-- 星光 -->
+        <path android:fillColor="#FF9A5361"
+            android:pathData="M78,28l2.2,6.3 6.3,2.2 -6.3,2.2 -2.2,6.3 -2.2,-6.3 -6.3,-2.2 6.3,-2.2z" />
+    </group>
 </vector>
